@@ -116,7 +116,7 @@ Please tell us how it works for your family on [https://www.wikitree.com/g2g/209
 
 == Credits ==
 
-Created by [[Robinson-27225|Azure Robinson]] with the help of Claude. The app uses the public WikiTree API, and is free and open source under the MIT license.
+Created by [[Robinson-27225|Azure Robinson]] with the help of Claude. The app uses the public WikiTree API, and is free and open source under the MIT license. The owl drawing is adapted from a CC0 (public domain) cartoon owl in the Open Clipart collection, found through [https://www.clipsafari.com/ ClipSafari].
 
 == Version history ==
 

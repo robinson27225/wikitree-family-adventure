@@ -13,3 +13,7 @@ A coloring and activity workbook generator that turns a child's family story int
 It is a single static file, `index.html`, with no build step. Open it in a browser.
 
 Known limits: Latin letters only for the tracing font (accents are dropped); the journey page is a path of places, not a map.
+
+## Art credits
+
+The owl drawing is adapted from a cartoon owl in the [Open Clipart](https://openclipart.org/) collection (CC0, public domain), found through [ClipSafari](https://www.clipsafari.com/). No credit is required, but thank you to the original artist. All other drawings were made for this app.
