@@ -34,6 +34,18 @@ button.danger{border-color:#b33;color:#b33}
 .main{padding:0 20px 40px}
 .toolbar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:2px solid var(--line);margin-bottom:18px}
 .toolbar p{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.tb-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.tb-row p{flex:1 1 260px}
+.agebar{margin-left:auto;text-align:right;padding:6px 8px;border-radius:12px;border:2px solid transparent}
+.agebar.flash{animation:agepulse 1.4s ease-out}
+@keyframes agepulse{0%{background:#ffe3d6;border-color:var(--accent)}100%{background:transparent;border-color:transparent}}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:6px 12px;font-size:14px;background:#fff;border-right:2px solid var(--ink)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent);color:#fff}
+.agename{margin-top:4px;font-size:13px;font-weight:bold}
+.agename small{display:block;font-weight:normal;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.agebar.flash{animation:none}}
 .palette{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .sw{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer;padding:0}
 .sw.on{box-shadow:0 0 0 3px var(--ink)}
@@ -86,7 +98,13 @@ button.danger{border-color:#b33;color:#b33}
   </aside>
   <main class="main">
     <div class="toolbar">
-      <p>Tap a color, then tap any shape to color it on screen. Print it to color on paper.</p>
+      <div class="tb-row">
+        <p>Tap a color, then tap any shape to color it on screen. Print it to color on paper.</p>
+        <div class="agebar" id="agebar" role="group" aria-label="Age range">
+          <div class="seg" id="seg"></div>
+          <div class="agename" id="agename" aria-live="polite"></div>
+        </div>
+      </div>
       <div class="palette" id="palette"></div>
     </div>
     <div id="pages"></div>
@@ -180,7 +198,20 @@ function renderControls(){
   $("#age").innerHTML = LEVELS.map((l,i) => `<option value="${i}" ${i===S.level?"selected":""}>${l.label}</option>`).join("");
   $("#ageHint").textContent = LEVELS[S.level].hint;
 }
-function renderAll(){ renderControls(); renderTree(); renderPages(); }
+const AGE_SHORT = ["3–5", "6–8", "9–12", "13+"];
+function renderAgeBar(flash){
+  const L = LEVELS[S.level], name = L.label.split("·")[1].trim();
+  $("#seg").innerHTML = LEVELS.map((l, i) => `<button type="button" data-lv="${i}" class="${i === S.level ? "on" : ""}" aria-pressed="${i === S.level}" title="${esc(l.label)}">${AGE_SHORT[i]}</button>`).join("");
+  $("#agename").innerHTML = `Ages ${AGE_SHORT[S.level]}: ${esc(name)}<small>${L.gens} generations · ${$("#pages").children.length} pages</small>`;
+  document.title = `Family Adventure: ages ${AGE_SHORT[S.level]}`;
+  if (flash) { const b = $("#agebar"); b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash"); }
+}
+function setLevel(i, fromBar){
+  S.level = i; renderControls(); renderTree(); renderPages(); save(); renderAgeBar(true);
+  if (fromBar) window.scrollTo({top:0, behavior:"smooth"});
+}
+$("#seg").addEventListener("click", e => { const b = e.target.closest("button[data-lv]"); if (b) setLevel(+b.dataset.lv, true); });
+function renderAll(){ renderControls(); renderTree(); renderPages(); renderAgeBar(false); }
 let timer;
 const later = () => { clearTimeout(timer); timer = setTimeout(() => { renderPages(); save(); }, 150); };
 
@@ -198,7 +229,7 @@ $("#tree").addEventListener("click", async e => {
 $("#addTop").onclick = () => { addPerson(null); renderTree(); renderPages(); save(); };
 $("#childName").oninput = e => { S.child.name = e.target.value; later(); };
 $("#childPlace").oninput = e => { S.child.place = e.target.value; later(); };
-$("#age").onchange = e => { S.level = +e.target.value; renderControls(); renderTree(); renderPages(); save(); };
+$("#age").onchange = e => setLevel(+e.target.value, false);
 $("#wtId").oninput = e => { S.child.wt = e.target.value; save(); };
 $("#wtMode").onchange = e => { S.wtMode = e.target.value; save(); };
 const wtFirst = p => (p.RealName || p.FirstName || "").trim().split(/\s+/)[0] || "Private";
