@@ -16,4 +16,4 @@ Known limits: Latin letters only for the tracing font (accents are dropped); the
 
 ## Art credits
 
-The owl drawing is adapted from a cartoon owl in the [Open Clipart](https://openclipart.org/) collection (CC0, public domain), found through [ClipSafari](https://www.clipsafari.com/). No credit is required, but thank you to the original artist. All other drawings were made for this app.
+Most of the drawings were created with Canva's AI image tools and then traced into outlines and separate shapes so they can be colored on screen (the original pages are in `docs/content samples`). The sun, star and heart were drawn for this app. The owl is adapted from a cartoon owl in the [Open Clipart](https://openclipart.org/) collection (CC0, public domain), found through [ClipSafari](https://www.clipsafari.com/).

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 (2026-12-01)
+- New drawings for all ages (made with Canva AI, traced into colorable shapes), replacing the hand-drawn house, plane, boat, compass, globe, camera, suitcase, book, key, tree, flower, butterfly, fish, bird, turtle, dog and cat. The sun, star, heart and owl are unchanged.
+- New car drawing, used on the journey page.
+- Line thickness follows the age range; the smallest shapes are only tappable from ages 6 to 8 up.
+
 ## 0.2.0 (2026-12-01)
 - New family reunion scavenger hunt (all age ranges), including a branch hunt built from the family tree.
 - Age range buttons at the top right show the current age range and page count.
