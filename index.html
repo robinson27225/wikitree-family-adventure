@@ -1036,13 +1036,13 @@ function pHuntRules(){
   const steps = young
     ? ["Look at the pictures and words. Who matches?", "Say hello and ask a grown-up to help you.", "Ask them to sign or make a mark in the box.", "Say thank you, then find the next one!"]
     : ["Read the squares and look for a relative who matches each one.", "Introduce yourself politely and ask them.", "Get a signature in the box. Each person can sign your sheet only once.", "Learn a name, a place or a story from every person you meet.", "Show your finished sheet to a grown-up for a prize!"];
-  let o = dtext("How to Play", 425, 100, 64) + sub(young ? "Find your family and have fun!" : "Find your relatives, ask, and collect signatures.");
+  let o = dtext("How to Play", 425, 100, 64) + sub(young ? "Find your family and have fun!" : "Find your relatives, ask, and collect signatures.", young ? 172 : 152);
   const pitch = Math.min(150, 760 / steps.length);
   steps.forEach((t, i) => {
     const y = 215 + i * pitch;
     o += `<circle cx="110" cy="${f1(y + 30)}" r="30" ${C("hr." + i)} stroke="${INK}" stroke-width="3"/>` + stext(String(i + 1), 110, y + 30, 30, "middle", INK, 'font-weight="bold" pointer-events="none"');
-    o += stextW(t, 165, y + 22, young ? 28 : 24, "start", INK, 'font-weight="bold"', 480, young ? 34 : 30).svg;
-    o += doodle(["compass", "bird", "key", "heart", "star"][i], 690, y - 6, 80, "hr.d" + i);
+    o += stextW(t, 165, y + 22, young ? 28 : 24, "start", INK, 'font-weight="bold"', 420, young ? 34 : 30).svg;
+    o += doodle(["compass", "bird", "key", "heart", "star"][i], 620, y - 8, 140, "hr.d" + i);
   });
   o += stext("Hunter: " + cname(), 80, 990, 22, "start", "#4a5470");
   return page(o);
