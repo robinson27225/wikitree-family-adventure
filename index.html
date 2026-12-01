@@ -1058,8 +1058,8 @@ function pHuntBranches(){
   let people = all.filter(n => n.gen === 2);
   if (people.length < 2) people = all.filter(n => n.gen === 1);
   people = people.slice(0, lv() === 0 ? 4 : 5);
-  const home = S.child.place.trim().toLowerCase();
-  const places = lv() === 0 ? [] : [...new Set(layoutNodes(cfg().gens).filter(n => !n.ghost).map(n => S.people[n.key].place.trim()).filter(x => x && x.toLowerCase() !== home))].slice(0, lv() === 1 ? 2 : 4);
+  const home = S.child.place.trim().toLowerCase(), used = new Set(people.map(n => S.people[n.key].place.trim().toLowerCase()));
+  const places = lv() === 0 ? [] : [...new Set(layoutNodes(cfg().gens).filter(n => !n.ghost).map(n => S.people[n.key].place.trim()).filter(x => x && x.toLowerCase() !== home && !used.has(x.toLowerCase())))].slice(0, lv() === 1 ? 2 : 4);
   let rows = people.map(n => ({t: `Find someone from ${nm(S.people[n.key])}'s family`, sub: S.people[n.key].place.trim()}))
     .concat(places.map(x => ({t: `Find someone whose family came from ${x}`, sub: ""})));
   if (!rows.length) rows = ["Find a grandparent", "Find an aunt or uncle", "Find a cousin", "Find the youngest person here"].map(t => ({t, sub: ""}));
@@ -1152,7 +1152,7 @@ function renderPages(){
 }
 
 /* ---------- footer: version, author and help ---------- */
-$("#sideFoot").innerHTML = `Family Adventure v${VERSION}<br>by <a href="${PROFILE_URL}" target="_blank" rel="noopener">Azure Robinson</a> · <a href="${HELP_URL}" target="_blank" rel="noopener">Help</a>`;
+$("#sideFoot").innerHTML = `Family Adventure v${VERSION}<br>by <a href="${PROFILE_URL}" target="_blank" rel="noopener">Robinson-27225</a> · <a href="${HELP_URL}" target="_blank" rel="noopener">Help</a>`;
 
 /* ---------- start ---------- */
 if (!load()) { example(); save(); }

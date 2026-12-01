@@ -3,7 +3,8 @@
 The Space page, G2G post and screenshots for each release are kept outside this repository.
 
 ## 0.3.0 (2026-12-01)
-- The version number, author link and Help link now sit at the bottom of the left panel.
+- The version number, author's WikiTree ID and Help link now sit at the bottom of the left panel.
+- The reunion hunt's "Which Branch?" page no longer repeats a place it has already listed.
 - New drawings for all ages (made with Canva AI, traced into colorable shapes), replacing the hand-drawn house, plane, boat, compass, globe, camera, suitcase, book, key, tree, flower, butterfly, fish, bird, turtle, dog and cat. The sun, star, heart and owl are unchanged.
 - New car drawing, used on the journey page.
 - Line thickness follows the age range; the smallest shapes are only tappable from ages 6 to 8 up.
