@@ -80,6 +80,9 @@ button.danger{border-color:#b33;color:#b33}
       <input id="wtId" placeholder="e.g. Windsor-1" autocomplete="off"></label>
     <div class="prow" style="margin-top:6px"><select id="wtMode" aria-label="Whose ID is this"><option value="child">This is the child</option><option value="parent">This is a parent / guardian</option></select><button id="wtImport">Import from WikiTree</button></div>
     <p class="hint" id="wtMsg">Imports the public ancestors from WikiTree. WikiTree lists two biological parents, so add step-parents, guardians and others by hand afterwards.</p>
+    <label>What to make <select id="mode"><option value="workbook">Family workbook</option><option value="hunt">Family reunion scavenger hunt</option></select></label>
+    <label id="reunionRow">Reunion name <small style="font-weight:normal;color:var(--muted)">(optional)</small>
+      <input id="reunion" placeholder="e.g. Robinson Family Reunion 2027" autocomplete="off"></label>
     <label>Age range <select id="age"></select></label>
     <p class="hint" id="ageHint"></p>
     <h2>Parents &amp; guardians</h2>
@@ -135,7 +138,7 @@ const INK = "#22304a";
 let S = blank();
 let color = COLORS[0];
 
-function blank(){ return {child:{name:"",place:"",wt:""}, wtMode:"child", level:0, people:{}, top:[], next:1, colors:{}}; }
+function blank(){ return {child:{name:"",place:"",wt:""}, wtMode:"child", mode:"workbook", reunion:"", level:0, people:{}, top:[], next:1, colors:{}}; }
 function addPerson(parentId){
   const id = "p" + S.next++;
   S.people[id] = {id, name:"", role:"", place:"", year:"", parents:[]};
@@ -195,6 +198,9 @@ function renderControls(){
   $("#childPlace").value = S.child.place;
   $("#wtId").value = S.child.wt || "";
   $("#wtMode").value = S.wtMode || "child";
+  $("#mode").value = S.mode || "workbook";
+  $("#reunion").value = S.reunion || "";
+  $("#reunionRow").style.display = S.mode === "hunt" ? "block" : "none";
   $("#age").innerHTML = LEVELS.map((l,i) => `<option value="${i}" ${i===S.level?"selected":""}>${l.label}</option>`).join("");
   $("#ageHint").textContent = LEVELS[S.level].hint;
 }
@@ -202,7 +208,7 @@ const AGE_SHORT = ["3–5", "6–8", "9–12", "13+"];
 function renderAgeBar(flash){
   const L = LEVELS[S.level], name = L.label.split("·")[1].trim();
   $("#seg").innerHTML = LEVELS.map((l, i) => `<button type="button" data-lv="${i}" class="${i === S.level ? "on" : ""}" aria-pressed="${i === S.level}" title="${esc(l.label)}">${AGE_SHORT[i]}</button>`).join("");
-  $("#agename").innerHTML = `Ages ${AGE_SHORT[S.level]}: ${esc(name)}<small>${L.gens} generations · ${$("#pages").children.length} pages</small>`;
+  $("#agename").innerHTML = `Ages ${AGE_SHORT[S.level]}: ${esc(name)}<small>${S.mode === "hunt" ? "Reunion scavenger hunt · " : ""}${L.gens} generations · ${$("#pages").children.length} pages</small>`;
   document.title = `Family Adventure: ages ${AGE_SHORT[S.level]}`;
   if (flash) { const b = $("#agebar"); b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash"); }
 }
@@ -228,6 +234,8 @@ $("#tree").addEventListener("click", async e => {
 });
 $("#addTop").onclick = () => { addPerson(null); renderTree(); renderPages(); save(); };
 $("#childName").oninput = e => { S.child.name = e.target.value; later(); };
+$("#mode").onchange = e => { S.mode = e.target.value; renderControls(); renderPages(); save(); renderAgeBar(true); window.scrollTo({top:0, behavior:"smooth"}); };
+$("#reunion").oninput = e => { S.reunion = e.target.value; later(); };
 $("#childPlace").oninput = e => { S.child.place = e.target.value; later(); };
 $("#age").onchange = e => setLevel(+e.target.value, false);
 $("#wtId").oninput = e => { S.child.wt = e.target.value; save(); };
@@ -887,10 +895,22 @@ function pTimeline(){
   }
   return page(o);
 }
+/* ---------- text wrapping (SVG text does not wrap by itself) ---------- */
+const wrapLines = (t, maxW, size, cw = .56) => {
+  const lim = Math.max(4, Math.floor(maxW / (size * cw))), lines = []; let cur = "";
+  String(t).split(/\s+/).filter(Boolean).forEach(w => { if (cur && (cur + " " + w).length > lim) { lines.push(cur); cur = w; } else cur = cur ? cur + " " + w : w; });
+  if (cur) lines.push(cur);
+  return lines;
+};
+const stextW = (t, x, y, size, anchor, fill, extra, maxW, lh = size * 1.2) => {
+  const L = wrapLines(t, maxW, size);
+  return {svg: L.map((l, i) => stext(l, x, y + i * lh, size, anchor, fill, extra)).join(""), n: L.length};
+};
+
 /* ---------- research pages for ages 13+ ---------- */
 const wl = (x1, x2, y) => `<line x1="${x1}" y1="${f1(y)}" x2="${x2}" y2="${f1(y)}" stroke="#9aa3b5" stroke-width="2"/>`;
 const wls = (x1, x2, y, n, gap) => Array.from({length:n}, (_, i) => wl(x1, x2, y + i * gap)).join("");
-const sub = (t, y = 152) => stext(t, 425, y, 20, "middle", "#6b7488");
+const sub = (t, y = 152) => stextW(t, 425, y, 20, "middle", "#6b7488", "", 680, 24).svg;
 const lab = (t, x, y) => stext(t, x, y, 17, "start", "#4a5470", 'font-weight="bold"');
 function pPlaces(){
   if (lv() < 3) return "";
@@ -923,7 +943,8 @@ function pInterview(){
   o += lab("OK to record or share what they tell me?   Yes   /   No", 80, 295);
   qs.forEach((q, i) => {
     const y = 345 + i * 108;
-    o += stext(`${i + 1}. ${q}`, 80, y, 20, "start", INK, 'font-weight="bold"') + wls(80, 770, y + 36, 2, 30);
+    const w = stextW(`${i + 1}. ${q}`, 80, y, 20, "start", INK, 'font-weight="bold"', 690, 24);
+    o += w.svg + wls(80, 770, y + 36 + (w.n - 1) * 24, 2, 30);
   });
   const p1 = page(o);
   let o2 = dtext("Interview Log, continued", 425, 100, 56) + sub("The details that bring the story to life.");
@@ -961,8 +982,134 @@ function pCert(){
   o += stext("Date: ________________", 425, 1000, 24);
   return page(o);
 }
+/* ---------- family reunion scavenger hunt ---------- */
+const huntName = () => S.reunion.trim() || "Family Reunion";
+const HUNT_L0 = [["has a pet","dog"],["gives great hugs","heart"],["loves to travel","suitcase"],["takes photos","camera"],["loves flowers","flower"],["likes the water","boat"],["plays outside","sun"],["reads a lot","book"]];
+const HUNT_L1 = ["has a pet", "was born in another state or country", "speaks another language", "plays an instrument", "has a birthday in your month", "is older than 70", "can wiggle their ears", "knows a family recipe"];
+const HUNT_L2 = [...HUNT_L1, "has lived in more than three places", "is named after someone", "has the same first letter as you", "has met a great-grandparent", "has a family heirloom at home", "can name three cousins", "has a family nickname", "knows how the family name began"];
+const HUNT_L3 = ["can tell me about a great-grandparent", "has an old family photo or document", "knows where our family name came from", "remembers a family tradition that stopped", "knows a family story that might not be true", "can name all of their grandparents", "has a family recipe or heirloom", "was born in a different place than their parents", "has done family history research", "has lived in a place our family came from"];
+
+function pHuntCover(){
+  const rn = huntName();
+  let o = doodle("star", 70, 55, 100, "hc.s1") + doodle("star", 680, 55, 100, "hc.s2") + doodle("sun", 345, 40, 160, "hc.sun");
+  o += dtext(rn, 425, 290, fitT(rn, 740, 90)) + dtext("Scavenger", 425, 430, fitT("Scavenger", 740, 150)) + dtext("Hunt", 425, 570, 150);
+  o += stext("Find your family, one signature at a time!", 425, 670, 28) + stext(cfg().label, 425, 712, 20, "middle", "#6b7488");
+  o += stext("Hunter: " + cname(), 425, 760, 26, "middle", INK, 'font-weight="bold"');
+  ["compass", "globe", "camera", "suitcase"].forEach((t, i) => o += doodle(t, 65 + i * 190, 810, 150, "hc." + t));
+  return page(o);
+}
+function pHuntRules(){
+  const young = lv() === 0;
+  const steps = young
+    ? ["Look at the pictures and words. Who matches?", "Say hello and ask a grown-up to help you.", "Ask them to sign or make a mark in the box.", "Say thank you, then find the next one!"]
+    : ["Read the squares and look for a relative who matches each one.", "Introduce yourself politely and ask them.", "Get a signature in the box. Each person can sign your sheet only once.", "Learn a name, a place or a story from every person you meet.", "Show your finished sheet to a grown-up for a prize!"];
+  let o = dtext("How to Play", 425, 100, 64) + sub(young ? "Find your family and have fun!" : "Find your relatives, ask, and collect signatures.");
+  const pitch = Math.min(150, 760 / steps.length);
+  steps.forEach((t, i) => {
+    const y = 215 + i * pitch;
+    o += `<circle cx="110" cy="${f1(y + 30)}" r="30" ${C("hr." + i)} stroke="${INK}" stroke-width="3"/>` + stext(String(i + 1), 110, y + 30, 30, "middle", INK, 'font-weight="bold" pointer-events="none"');
+    o += stextW(t, 165, y + 22, young ? 28 : 24, "start", INK, 'font-weight="bold"', 480, young ? 34 : 30).svg;
+    o += doodle(["compass", "bird", "key", "heart", "star"][i], 690, y - 6, 80, "hr.d" + i);
+  });
+  o += stext("Hunter: " + cname(), 80, 990, 22, "start", "#4a5470");
+  return page(o);
+}
+function pHuntBranches(){
+  const all = layoutNodes(Math.min(cfg().gens, 3)).filter(n => !n.ghost);
+  let people = all.filter(n => n.gen === 2);
+  if (people.length < 2) people = all.filter(n => n.gen === 1);
+  people = people.slice(0, lv() === 0 ? 4 : 5);
+  const home = S.child.place.trim().toLowerCase();
+  const places = lv() === 0 ? [] : [...new Set(layoutNodes(cfg().gens).filter(n => !n.ghost).map(n => S.people[n.key].place.trim()).filter(x => x && x.toLowerCase() !== home))].slice(0, lv() === 1 ? 2 : 4);
+  let rows = people.map(n => ({t: `Find someone from ${nm(S.people[n.key])}'s family`, sub: S.people[n.key].place.trim()}))
+    .concat(places.map(x => ({t: `Find someone whose family came from ${x}`, sub: ""})));
+  if (!rows.length) rows = ["Find a grandparent", "Find an aunt or uncle", "Find a cousin", "Find the youngest person here"].map(t => ({t, sub: ""}));
+  let o = dtext("Which Branch?", 425, 100, 64) + sub("Find a relative from each family line and get their signature.");
+  const pitch = Math.min(96, 770 / rows.length);
+  rows.forEach((r, i) => {
+    const y = 205 + i * pitch, w = stextW(r.t, 145, y + 18, 21, "start", INK, 'font-weight="bold"', 360, 25);
+    o += `<circle cx="105" cy="${f1(y + 22)}" r="22" ${C("hb." + i)} stroke="${INK}" stroke-width="3"/>` + stext(String(i + 1), 105, y + 22, 22, "middle", INK, 'font-weight="bold" pointer-events="none"');
+    o += w.svg + (r.sub ? stext(r.sub, 145, y + 18 + w.n * 25, 15, "start", "#6b7488") : "");
+    o += wl(540, 770, y + 34) + stext("signature", 540, y + 50, 12, "start", "#9aa3b5");
+  });
+  return page(o);
+}
+function pHuntBingo(){
+  const L = lv();
+  if (L === 3) return pHuntFind();
+  const n = L === 2 ? 4 : 3, cell = L === 2 ? 165 : 230, gap = L === 2 ? 12 : 14, tot = n * cell + (n - 1) * gap, x0 = (850 - tot) / 2, y0 = L === 2 ? 215 : 205;
+  let o = dtext("Find Someone Who", 425, 100, 60) + sub(L === 0 ? "Find a person for each picture. Ask a grown-up to help!" : L === 1 ? "Ask each person, then get their signature in the box." : "Get a different signature in each box.");
+  const items = L === 0 ? HUNT_L0 : (L === 1 ? HUNT_L1 : HUNT_L2);
+  let k = 0;
+  for (let i = 0; i < n * n; i++) {
+    const x = x0 + (i % n) * (cell + gap), y = y0 + Math.floor(i / n) * (cell + gap), free = L < 2 && i === 4;
+    o += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="14" fill="none" stroke="${INK}" stroke-width="${L ? 3 : 4}"/>`;
+    if (free) { o += (L === 0 ? doodle("star", x + 67, y + 14, 96, "hf.star") : "") + stextW(L === 0 ? "FREE: give a high five!" : "FREE: give someone a hug!", x + cell / 2, y + (L === 0 ? 150 : 100), 21, "middle", INK, 'font-weight="bold"', cell - 24, 25).svg; continue; }
+    const it = items[k++];
+    if (L === 0) o += doodle(it[1], x + 67, y + 14, 96, "hf." + i) + stextW("Someone who " + it[0], x + cell / 2, y + 150, 20, "middle", INK, 'font-weight="bold"', cell - 20, 24).svg;
+    else {
+      const sz = L === 1 ? 21 : 16, w = stextW(it, x + cell / 2, y + (L === 1 ? 28 : 22), sz, "middle", INK, 'font-weight="bold"', cell - 22, sz * 1.2);
+      o += w.svg + wl(x + 16, x + cell - 16, y + cell - (L === 1 ? 36 : 30)) + stext("signature", x + cell / 2, y + cell - (L === 1 ? 18 : 14), 12, "middle", "#9aa3b5");
+    }
+  }
+  return page(o);
+}
+function pHuntFind(){
+  let o = dtext("Find Someone Who", 425, 100, 60) + sub("Get a name for each one, and what they told you.");
+  const cols = [80, 345, 520, 770], top = 200, rh = 76;
+  o += `<rect x="80" y="${top}" width="690" height="${rh * HUNT_L3.length + 34}" rx="8" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+  ["Find someone who", "Name", "What they told me"].forEach((t, i) => o += stext(t, cols[i] + 12, top + 18, 16, "start", INK, 'font-weight="bold"'));
+  o += `<line x1="80" y1="${top + 34}" x2="770" y2="${top + 34}" stroke="${INK}" stroke-width="2"/>`;
+  HUNT_L3.forEach((t, i) => {
+    const y = top + 34 + i * rh;
+    if (i) o += `<line x1="80" y1="${y}" x2="770" y2="${y}" stroke="#9aa3b5" stroke-width="1.5"/>`;
+    o += stextW(t, cols[0] + 12, y + 20, 15, "start", INK, "", 240, 18).svg;
+  });
+  [345, 520].forEach(x => o += `<line x1="${x}" y1="${top}" x2="${x}" y2="${top + 34 + rh * HUNT_L3.length}" stroke="${INK}" stroke-width="2"/>`);
+  return page(o);
+}
+function pHuntAsk(){
+  if (lv() === 0 || lv() === 3) return "";
+  const qs = lv() === 1 ? ["What is your favorite family story?", "What did you play when you were little?", "What food does our family love most?"]
+    : ["What is a family tradition we keep?", "Where did our family come from, and why did they move?", "What have you learned from your parents or grandparents?"];
+  let o = dtext("Ask Three Relatives", 425, 100, 60) + sub("Write down what each person tells you.");
+  qs.forEach((q, i) => {
+    const y = 190 + i * 268, w = stextW(q, 100, y + 124, 20, "start", INK, 'font-weight="bold"', 650, 24);
+    o += `<rect x="80" y="${y}" width="690" height="250" rx="16" fill="none" stroke="${INK}" stroke-width="3"/>`
+      + lab("Name:", 100, y + 34) + wl(160, 750, y + 40) + lab("How we are related:", 100, y + 78) + wl(285, 750, y + 84)
+      + w.svg + wls(100, 750, y + 166 + (w.n - 1) * 24, 2, 38);
+  });
+  return page(o);
+}
+function pHuntLog(){
+  if (lv() < 3) return "";
+  let o = dtext("Reunion Log", 425, 100, 60) + sub("Record each relative you talk to, and ask permission before adding anything to the tree.");
+  const cols = [80, 250, 390, 545, 705, 770], top = 200, rh = 92, rows = 8;
+  o += `<rect x="80" y="${top}" width="690" height="${rh * rows + 40}" rx="8" fill="none" stroke="${INK}" stroke-width="2.5"/>`;
+  ["Name", "Relationship", "Born (year, place)", "A story or fact", "OK to add?"].forEach((t, i) => o += stext(t, cols[i] + 8, top + 22, i === 4 ? 13 : 15, "start", INK, 'font-weight="bold"'));
+  o += `<line x1="80" y1="${top + 40}" x2="770" y2="${top + 40}" stroke="${INK}" stroke-width="2"/>`;
+  for (let r = 1; r < rows; r++) o += `<line x1="80" y1="${top + 40 + r * rh}" x2="770" y2="${top + 40 + r * rh}" stroke="#9aa3b5" stroke-width="1.5"/>`;
+  cols.slice(1, 5).forEach(x => o += `<line x1="${x}" y1="${top}" x2="${x}" y2="${top + 40 + rh * rows}" stroke="${INK}" stroke-width="2"/>`);
+  for (let r = 0; r < rows; r++) o += stext("Y  /  N", 737, top + 40 + r * rh + rh / 2, 14, "middle", "#6b7488");
+  return page(o);
+}
+function pHuntCert(){
+  if (lv() === 3) return pStory();
+  const rn = huntName();
+  let o = stext("This certifies that", 425, 190, 32, "middle", "#6b7488") + dtext(cname(), 425, 300, fitT(cname(), 740, 130));
+  o += stext("found their family at the", 425, 410, 32, "middle", "#6b7488") + dtext(rn, 425, 500, fitT(rn, 740, 80));
+  o += dtext("Super Family", 425, 630, fitT("Super Family", 740, 100)) + dtext("Finder!", 425, 750, 120);
+  o += doodle("star", 70, 800, 150, "hx.s1") + doodle("star", 630, 800, 150, "hx.s2") + doodle("heart", 350, 800, 150, "hx.h");
+  o += stext("Relatives found: ______      Date: ____________", 425, 1000, 24);
+  return page(o);
+}
+
 function renderPages(){
-  $("#pages").innerHTML = [pCover(), pName(), pAlphabet(), pFan(), pPeople(), pJourney(), pPlaces(), pDetective(), pTimeline(), pResearchLog(), pCert()].join("");
+  const pages = S.mode === "hunt"
+    ? [pHuntCover(), pHuntRules(), pFan(), pHuntBranches(), pHuntBingo(), pHuntAsk(), pHuntLog(), pHuntCert()]
+    : [pCover(), pName(), pAlphabet(), pFan(), pPeople(), pJourney(), pPlaces(), pDetective(), pTimeline(), pResearchLog(), pCert()];
+  $("#pages").innerHTML = pages.join("");
+  if (typeof renderAgeBar === "function" && $("#seg")) renderAgeBar(false);
 }
 
 /* ---------- start ---------- */
