@@ -992,7 +992,7 @@ const HUNT_L3 = ["can tell me about a great-grandparent", "has an old family pho
 function pHuntCover(){
   const rn = huntName();
   let o = doodle("star", 70, 55, 100, "hc.s1") + doodle("star", 680, 55, 100, "hc.s2") + doodle("sun", 345, 40, 160, "hc.sun");
-  o += dtext(rn, 425, 290, fitT(rn, 740, 90)) + dtext("Scavenger", 425, 430, fitT("Scavenger", 740, 150)) + dtext("Hunt", 425, 570, 150);
+  o += dtext(rn, 425, 290, fitT(rn, 740, 90)) + dtext("Scavenger", 425, 395, fitT("Scavenger", 740, 135)) + dtext("Hunt", 425, 580, 150);
   o += stext("Find your family, one signature at a time!", 425, 670, 28) + stext(cfg().label, 425, 712, 20, "middle", "#6b7488");
   o += stext("Hunter: " + cname(), 425, 760, 26, "middle", INK, 'font-weight="bold"');
   ["compass", "globe", "camera", "suitcase"].forEach((t, i) => o += doodle(t, 65 + i * 190, 810, 150, "hc." + t));

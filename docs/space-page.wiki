@@ -2,7 +2,7 @@
 
 '''Family Adventure''' is a free app that turns a child's family story into a printable workbook of coloring pages, tracing sheets and activities, with a fan chart of their ancestors that children can also color on screen. Enter a WikiTree ID, or type the family in by hand, choose the child's age range, and print.
 
-'''Current version:''' 0.1.0 (22 October 2026)
+'''Current version:''' 0.2.0 (1 December 2026)
 
 * [https://apps.wikitree.com/apps/robinson27225/family-adventure/index.html Open Family Adventure]
 * [https://www.wikitree.com/g2g/2099357 Discussion and feedback on G2G]
@@ -85,6 +85,18 @@ Ages 13 and older get pages meant for real research:
 * '''Research log:''' a table of questions, where they were looked up, and what was found.
 * '''What I learned:''' a page to put it all in their own words.
 
+== Family reunion scavenger hunt ==
+
+Choose '''Family reunion scavenger hunt''' under "What to make" to turn the same family into a game for a family reunion. Children go around the reunion finding relatives, asking them questions, and collecting signatures. Give the reunion a name and it appears on the pages.
+
+* '''Ages 3 to 5:''' a picture bingo ("Find someone who has a pet"), with a free square in the middle.
+* '''Ages 6 to 8:''' a 3 by 3 bingo with a signature box in each square, and "Ask three relatives" cards.
+* '''Ages 9 to 12:''' a 4 by 4 bingo, a branch hunt, and "Ask three relatives" cards with family history questions.
+* '''Ages 13 and older:''' a research-style "Find someone who" table, a reunion log for recording each relative and whether they are happy for their details to be added to the tree, and "What I learned".
+* '''Which Branch?''' uses the family tree: "Find someone from Rosa's family", and for older children "Find someone whose family came from Cork, Ireland".
+
+The fan chart is included too, so everyone can see how the family fits together.
+
 == Privacy and saving ==
 
 * The family you enter stays in your own browser. It is not sent anywhere, except for the request to WikiTree when you press Import.
@@ -107,6 +119,9 @@ Please tell us how it works for your family on [https://www.wikitree.com/g2g/209
 Created by [[Robinson-27225|Azure Robinson]] with the help of Claude. The app uses the public WikiTree API, and is free and open source under the MIT license.
 
 == Version history ==
+
+; 0.2.0 (1 December 2026)
+: New family reunion scavenger hunt. The age range is now chosen with buttons at the top right of the preview, which show the current age range and the number of pages. Long text now wraps instead of running off the page. New logo and icon.
 
 ; 0.1.0 (22 October 2026)
 : First release. Fan chart, person cards, journey, tracing and activity pages for four age ranges, a WikiTree ID import, and research pages for ages 13 and older.
